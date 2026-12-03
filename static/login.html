@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{{TITLE}}</title>
+<style>
+@font-face{font-family:"Atkinson Hyperlegible";src:url(/static/atkinson-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Atkinson Hyperlegible";src:url(/static/atkinson-700.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{--bg:#FFFCF8;--card:#FFFFFF;--sheet:#FDFAF5;--ink:#1F1A16;--mute:#4A4038;--accent:#1F5C4A;--on-accent:#FFFFFF;--accent-soft:#E3F0E9;--soft-ink:#164234;
+  --tonal:#EFE6D8;--warn-bg:#FBDDD5;--on-warn:#7A1D0F;--focus:#0B4FA8;--sh1:0 1px 2px rgba(86,58,22,.10),0 2px 6px rgba(86,58,22,.08);color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0D121C;--card:#1A2233;--sheet:#182032;--ink:#F2F5FA;--mute:#C9D2E0;--accent:#8FD6BE;--on-accent:#0B1F18;
+  --accent-soft:#1B3A33;--soft-ink:#C5EEDD;--tonal:#283449;--warn-bg:#4A1F23;--on-warn:#FFD9D0;--focus:#9CCBFF;--sh1:0 1px 2px rgba(0,0,0,.4);color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:400 18px/1.35 "Atkinson Hyperlegible",system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:16px}
+main{width:100%;max-width:26rem;display:flex;flex-direction:column;gap:12px}
+h1{margin:0 0 4px;font-size:1.7rem;line-height:1.15}
+p{margin:0;color:var(--mute)}
+button,input{font:inherit;color:inherit;border:0}
+button{min-height:60px;border-radius:18px;padding:0 18px;font-weight:700;font-size:1.15rem;background:var(--card);box-shadow:var(--sh1),inset 0 0 0 2px var(--tonal);cursor:pointer}
+button.main{background:var(--accent);color:var(--on-accent);box-shadow:var(--sh1)}
+button.who[aria-pressed="true"]{background:var(--accent-soft);color:var(--soft-ink);box-shadow:inset 0 0 0 3px var(--accent)}
+button:focus-visible,input:focus-visible{outline:4px solid var(--focus);outline-offset:2px}
+#names{display:grid;grid-template-columns:repeat(auto-fill,minmax(9rem,1fr));gap:12px}
+label{font-weight:700}
+input{width:100%;min-height:60px;border-radius:18px;padding:0 16px;background:var(--card);font-size:1.3rem;letter-spacing:.15em;box-shadow:inset 0 0 0 2px var(--tonal)}
+#err{background:var(--warn-bg);color:var(--on-warn);border-radius:16px;padding:12px 16px;font-weight:700}
+[hidden]{display:none!important}
+</style></head><body>
+<main>
+ <h1>{{TITLE}}</h1>
+ <p>Tap your name.</p>
+ <div id="names">{{PEOPLE}}</div>
+ <form id="f" hidden style="display:flex;flex-direction:column;gap:12px">
+  <label for="code">Your passcode</label>
+  <input id="code" type="password" inputmode="numeric" autocomplete="current-password">
+  <button class="main" type="submit">Open the photos</button>
+ </form>
+ <div id="err" role="alert" hidden></div>
+</main>
+<script>
+let who="";const $=i=>document.getElementById(i);
+document.querySelectorAll(".who").forEach(b=>b.onclick=()=>{who=b.dataset.k;document.querySelectorAll(".who").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));
+ $("f").hidden=false;$("err").hidden=true;$("code").focus()});
+$("f").onsubmit=async e=>{e.preventDefault();$("err").hidden=true;
+ try{const r=await fetch("/api/signin",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({who:who,passcode:$("code").value})});
+  if(r.ok){location.reload();return}const j=await r.json().catch(()=>({}));$("err").textContent=j.detail||"That didn't work. Try again.";$("err").hidden=false;$("code").select()}
+ catch(x){$("err").textContent="I can't reach the photo server. Is it running?";$("err").hidden=false}};
+</script></body></html>

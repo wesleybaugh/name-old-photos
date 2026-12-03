@@ -1,0 +1,7 @@
+{
+  "name": "name-old-photos-tests",
+  "private": true,
+  "description": "Browser tests for Name Old Photos",
+  "scripts": { "test": "node tests/suite.js" },
+  "devDependencies": { "playwright": "^1.48.0" }
+}

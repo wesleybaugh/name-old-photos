@@ -1,0 +1,19 @@
+# Example systemd service. Copy to /etc/systemd/system/, change User and the paths, then:
+#   sudo systemctl daemon-reload && sudo systemctl enable --now name-old-photos
+[Unit]
+Description=Name Old Photos
+After=network-online.target ollama.service
+Wants=network-online.target
+
+[Service]
+User=photos
+WorkingDirectory=/opt/name-old-photos
+ExecStart=/opt/name-old-photos/.venv/bin/python app.py
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/opt/name-old-photos/data
+
+[Install]
+WantedBy=multi-user.target

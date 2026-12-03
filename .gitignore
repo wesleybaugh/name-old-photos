@@ -1,0 +1,8 @@
+config.toml
+data/
+photos/
+demo/
+.venv/
+__pycache__/
+node_modules/
+*.pyc

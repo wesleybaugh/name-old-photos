@@ -1,0 +1,635 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{{TITLE}}</title>
+<!-- Name Old Photos: one photo at a time, big buttons, no scrolling. https://github.com/wesleybaugh/name-old-photos -->
+<style>
+@font-face{font-family:"Atkinson Hyperlegible";src:url(/static/atkinson-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Atkinson Hyperlegible";src:url(/static/atkinson-700.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{
+  --bg:#FFFCF8;--card:#FFFFFF;--sheet:#FDFAF5;--surf-a:#FAF6F0;--surf-b:#F1E9DC;--mat-a:#F4EDE2;--mat-b:#E7DCCB;
+  --ink:#1F1A16;--mute:#4A4038;--accent:#1F5C4A;--accent-2:#174A3B;--on-accent:#FFFFFF;--accent-soft:#E3F0E9;--soft-ink:#164234;
+  --tonal:#EFE6D8;--on-tonal:#1F1A16;--rec:#8B1A1A;--on-rec:#FFFFFF;--warn-bg:#FBDDD5;--on-warn:#7A1D0F;--focus:#0B4FA8;
+  --hair:rgba(86,58,22,.10);--veil:rgba(31,20,8,.62);
+  --sh1:0 1px 2px rgba(86,58,22,.10),0 2px 6px rgba(86,58,22,.08);
+  --sh2:0 1px 2px rgba(86,58,22,.08),0 6px 14px rgba(86,58,22,.08),0 18px 36px rgba(86,58,22,.10);
+  --z:1;--full:100vh;color-scheme:light;
+}
+@supports (height:100dvh){:root{--full:100dvh}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0D121C;--card:#1A2233;--sheet:#182032;--surf-a:#161E2E;--surf-b:#1E293B;--mat-a:#121926;--mat-b:#0A0E16;
+  --ink:#F2F5FA;--mute:#C9D2E0;--accent:#8FD6BE;--accent-2:#7CC7AE;--on-accent:#0B1F18;--accent-soft:#1B3A33;--soft-ink:#C5EEDD;
+  --tonal:#283449;--on-tonal:#F2F5FA;--rec:#FFB4B4;--on-rec:#3A0A0A;--warn-bg:#4A1F23;--on-warn:#FFD9D0;--focus:#9CCBFF;
+  --hair:rgba(255,255,255,.09);--veil:rgba(2,5,10,.74);
+  --sh1:0 1px 2px rgba(0,0,0,.4);--sh2:0 1px 2px rgba(0,0,0,.35),0 8px 20px rgba(0,0,0,.35);color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D121C;--card:#1A2233;--sheet:#182032;--surf-a:#161E2E;--surf-b:#1E293B;--mat-a:#121926;--mat-b:#0A0E16;
+  --ink:#F2F5FA;--mute:#C9D2E0;--accent:#8FD6BE;--accent-2:#7CC7AE;--on-accent:#0B1F18;--accent-soft:#1B3A33;--soft-ink:#C5EEDD;
+  --tonal:#283449;--on-tonal:#F2F5FA;--rec:#FFB4B4;--on-rec:#3A0A0A;--warn-bg:#4A1F23;--on-warn:#FFD9D0;--focus:#9CCBFF;
+  --hair:rgba(255,255,255,.09);--veil:rgba(2,5,10,.74);
+  --sh1:0 1px 2px rgba(0,0,0,.4);--sh2:0 1px 2px rgba(0,0,0,.35),0 8px 20px rgba(0,0,0,.35);color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{height:100%;font-size:calc(18px*var(--z));-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;height:var(--app-h,var(--full));overflow:hidden;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);
+  font:400 1rem/1.3 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
+[hidden]{display:none!important}
+svg{width:1.45em;height:1.45em;flex:none;display:block}
+button{font:inherit;color:inherit;border:0;margin:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible,#stage:focus-visible,textarea:focus-visible,input:focus-visible{outline:4px solid var(--focus);outline-offset:2px}
+
+/* ---------- every tappable thing is at least 56px tall ---------- */
+.btn{min-height:56px;border-radius:18px;padding:0 16px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:1.05rem;
+  line-height:1.1;background:var(--tonal);color:var(--on-tonal);box-shadow:var(--sh1);transition:transform .12s ease,background .15s ease}
+.btn:active{transform:scale(.97)}
+.btn.main{background:var(--accent);color:var(--on-accent);font-size:1.15rem;box-shadow:var(--sh2)}
+.btn.plain{background:var(--card)}
+.btn[disabled]{opacity:.55;cursor:default}
+.btn.rec{background:var(--rec);color:var(--on-rec)}
+
+/* the page's own header: only when the page is not inside a portal's frame */
+#own{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;background:var(--sheet);box-shadow:0 1px 0 var(--hair)}
+#own b{font-size:1.25rem}#own span{color:var(--mute)}
+
+.app{flex:1;min-height:0;display:grid;gap:12px;padding:8px 10px;padding-bottom:calc(8px + env(safe-area-inset-bottom));
+  grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto auto;
+  grid-template-areas:"stage" "say" "mid" "acts"}
+
+/* the photo */
+#stage{grid-area:stage;position:relative;min-height:0;border-radius:24px;background:linear-gradient(160deg,var(--mat-a),var(--mat-b));
+  box-shadow:inset 0 0 0 1px var(--hair),var(--sh1);display:flex;align-items:center;justify-content:center;padding:8px;overflow:hidden;cursor:zoom-in}
+#pic{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:10px;box-shadow:0 2px 6px rgba(0,0,0,.25),0 10px 28px rgba(0,0,0,.22);background:#fff;display:block}
+#pic.wait{opacity:.35}
+.tag{position:absolute;display:flex;align-items:center;gap:6px;border-radius:14px;padding:6px 10px;font-size:.84rem;font-weight:700;line-height:1.15;
+  background:rgba(20,16,12,.78);color:#fff;pointer-events:none;max-width:calc(100% - 16px)}
+#zoomtag{right:8px;bottom:8px}#zoomtag svg{width:1.2em;height:1.2em}
+#info{left:8px;bottom:8px;max-width:calc(100% - 6.6rem);flex-direction:column;align-items:flex-start;gap:1px}
+#info span{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#hint{font-weight:400}
+#info #prog{white-space:normal}
+#heard{left:8px;right:8px;top:8px;z-index:3;justify-content:center;background:rgba(139,26,26,.94);font-size:.95rem;padding:10px}
+/* two small buttons ride on the photo's top corners: go back one photo, and the menu */
+.float{position:absolute;top:8px;z-index:2;min-width:56px;padding:0 12px;background:var(--card);box-shadow:var(--sh2),0 0 0 1px var(--hair)}
+#back{left:8px}
+#menu{right:8px}
+#menu i{position:absolute;top:-5px;left:-7px;min-width:24px;height:24px;border-radius:12px;background:var(--rec);color:var(--on-rec);font:700 14px/24px system-ui,sans-serif;text-align:center;padding:0 6px}
+#toast{position:absolute;left:8px;right:8px;top:8px;z-index:3;display:flex;align-items:center;gap:10px;border-radius:20px;padding:6px 6px 6px 16px;
+  background:var(--card);color:var(--ink);box-shadow:var(--sh2),0 0 0 1px var(--hair);font-weight:700;cursor:default}
+#toast.err{background:var(--warn-bg);color:var(--on-warn);padding:14px 16px}
+#toast span{flex:1;min-width:0;line-height:1.2}
+#toast .btn{min-width:96px}
+
+/* what the helper says (tap to hear it again) */
+#say{grid-area:say;min-height:56px;display:flex;align-items:center;gap:10px;text-align:left;padding:6px 14px 6px 8px;border-radius:20px;
+  background:var(--accent-soft);color:var(--soft-ink);font-size:1.02rem;line-height:1.2;font-weight:700;width:100%}
+#say .face{flex:none;width:40px;height:40px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center}
+#say .face svg{width:22px;height:22px}
+#sayT{flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#say.long{font-size:.92rem;line-height:1.18}#say.long #sayT{-webkit-line-clamp:3}
+#say.think #sayT::after{content:"";display:inline-block;width:1.2em;text-align:left;animation:dots 1.2s steps(4,end) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+
+/* middle: chips + note box, or the helper's answer card */
+#mid{grid-area:mid;min-height:196px;display:flex;flex-direction:column;gap:12px}
+.chips{display:flex;gap:12px;overflow:hidden;min-height:56px}
+.chip{flex:1 0 auto;min-height:56px;min-width:56px;border-radius:28px;padding:0 8px;display:flex;align-items:center;justify-content:center;gap:5px;
+  font-weight:700;font-size:.97rem;white-space:nowrap;background:var(--tonal);color:var(--on-tonal);box-shadow:var(--sh1);transition:transform .12s ease}
+.chip:active{transform:scale(.95)}
+.chip svg{width:1.05em;height:1.05em}
+.chip.hit{background:var(--accent-soft);color:var(--soft-ink)}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.chip.more{flex:0 0 auto;background:var(--card);box-shadow:inset 0 0 0 2px var(--tonal),var(--sh1)}
+#entry{display:flex;gap:12px;align-items:stretch}
+#t{flex:1;min-width:0;height:60px;resize:none;font:inherit;font-size:1rem;line-height:1.25;color:var(--ink);background:var(--card);border:0;border-radius:18px;
+  padding:6px 14px;box-shadow:inset 0 0 0 2px var(--tonal),var(--sh1)}
+#t::placeholder{color:var(--mute);opacity:1}
+.talk{flex:none;min-height:60px;min-width:112px;flex-direction:column;gap:2px;padding:4px 12px;font-size:.92rem;background:var(--accent-soft);color:var(--soft-ink);
+  box-shadow:inset 0 0 0 2px var(--accent),var(--sh1)}
+.talk svg{width:1.7em;height:1.7em}
+.talk.rec{box-shadow:var(--sh2);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.04)}}
+#pickV{display:flex;flex-direction:column;gap:12px}
+#card{flex:1;display:flex;flex-direction:column;gap:12px;min-height:0}
+#cardB{flex:1;min-height:0;width:100%;text-align:left;border-radius:22px;background:var(--card);box-shadow:var(--sh2),inset 0 0 0 2px var(--accent);
+  padding:10px 14px;display:flex;flex-direction:column;gap:5px;overflow:hidden;min-height:112px;justify-content:center;flex:1 0 auto}
+.cl{display:flex;gap:10px;align-items:flex-start;font-size:1rem;line-height:1.25}
+.cl svg{width:1.2em;height:1.2em;margin-top:.05em;color:var(--accent)}
+.cl span{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cl.note span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.cl.none{color:var(--mute)}
+#cardRow{display:flex;gap:12px}
+#cardRow .talk{flex:1;flex-direction:row;gap:8px;font-size:1rem;min-height:56px}
+#cardRow .talk svg{width:1.45em;height:1.45em}
+#fix{flex:none}
+
+/* bottom row: always in the same place */
+#acts{grid-area:acts;display:flex;gap:12px;align-items:stretch}
+#acts .btn{min-height:60px}
+#go{flex:1 1 auto;min-width:0;padding:0 10px}
+#skip,#aside,#earlier{flex:none;padding:0 12px}
+#aside{font-size:.95rem;max-width:4.3rem;white-space:normal;text-align:center}
+#go span{min-width:0}
+
+/* done / not-for-you panel */
+.app.stop{display:flex;flex-direction:column}
+#panel{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;align-items:stretch;justify-content:center;padding:8px;max-width:34rem;width:100%;margin:0 auto}
+#panelT{background:var(--accent-soft);color:var(--soft-ink);border-radius:24px;padding:20px;font-size:1.2rem;font-weight:700;line-height:1.3}
+#opening{position:fixed;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;font-size:1.2rem;font-weight:700;color:var(--mute);background:var(--bg);z-index:5}
+
+/* sheets (menu, more chips, set aside, fix the card) */
+.sheet{position:fixed;top:0;left:0;right:0;height:var(--app-h,var(--full));z-index:20;background:var(--veil);display:flex;align-items:flex-end;justify-content:center}
+.box{width:100%;max-width:34rem;max-height:100%;overflow:auto;background:var(--sheet);color:var(--ink);border-radius:28px 28px 0 0;padding:14px 12px;
+  padding-bottom:calc(16px + env(safe-area-inset-bottom));box-shadow:0 -12px 48px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:12px}
+.box h2{margin:0 4px;font-size:1.3rem;line-height:1.2}
+.box p{margin:0 4px;font-size:1.02rem;color:var(--mute)}
+.box .btn{width:100%;justify-content:flex-start;text-align:left;padding:8px 16px;min-height:60px}
+.box .btn.center{justify-content:center;text-align:center}
+.tabs{display:flex;gap:12px}
+.tabs .btn{justify-content:center;padding:0 6px;box-shadow:none;background:transparent;border-radius:18px}
+.tabs .btn[aria-selected="true"]{background:var(--accent-soft);color:var(--soft-ink);box-shadow:inset 0 0 0 2px var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.grid .chip{flex:none;white-space:normal;line-height:1.1;text-align:center;padding:0 8px;border-radius:18px}
+.box label{display:block;font-weight:700;margin:0 4px 4px}
+.box input,.box textarea{width:100%;font:inherit;color:var(--ink);background:var(--card);border:0;border-radius:16px;padding:12px 14px;box-shadow:inset 0 0 0 2px var(--tonal);min-height:52px}
+.box textarea{height:5.2em;resize:none;line-height:1.3}
+.two{display:flex;gap:12px}.two>*{flex:1;min-width:0}
+@media (prefers-reduced-motion:no-preference){.sheet:not([hidden]) .box{animation:up .2s ease-out}#toast{animation:drop .2s ease-out}}
+@keyframes up{from{transform:translateY(24px);opacity:.4}}
+@keyframes drop{from{transform:translateY(-12px);opacity:0}}
+
+/* full-screen zoom */
+#lb{position:fixed;top:0;left:0;right:0;bottom:0;z-index:30;background:#000;color:#fff;touch-action:none}
+#lbv{position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;touch-action:none;cursor:grab}
+#lbi{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain;transform-origin:50% 50%;will-change:transform;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+#lb .btn{background:rgba(32,32,32,.86);color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.28);min-width:56px}
+#lbx{position:absolute;top:10px;right:10px;top:calc(10px + env(safe-area-inset-top))}
+#lbbar{position:absolute;left:10px;right:10px;bottom:10px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:flex-end;pointer-events:none;flex-wrap:wrap}
+#lbbar .btn{pointer-events:auto}
+#lbturn{margin-right:auto}
+#lbcap{flex:1 0 100%;min-width:0;font-size:.9rem;line-height:1.25;color:#fff;text-shadow:0 1px 3px #000;padding:0 4px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+/* ---------- very short phones: one row of chips ---------- */
+@media (max-height:520px) and (max-width:619px){#chipsB{display:none}#mid{min-height:128px}.box h2{display:none}}
+
+/* ---------- Fold opened, tablets, PCs: photo on the left, everything else on the right ---------- */
+@media (min-width:620px) and (min-height:480px){
+  .app{grid-template-columns:minmax(0,1.2fr) minmax(300px,.8fr);grid-template-rows:auto auto minmax(0,1fr) auto;column-gap:14px;padding:12px 14px;
+    grid-template-areas:"stage say" "stage mid" "stage ." "stage acts"}
+}
+@media (min-width:1100px) and (min-height:480px){.app{grid-template-columns:minmax(0,1fr) 30rem}}
+/* ---------- phone on its side: three columns ---------- */
+@media (min-width:620px) and (max-height:479px){
+  .app{grid-template-columns:minmax(0,1fr) minmax(280px,1fr) 9rem;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"stage say acts" "stage mid acts"}
+  #chipsB{display:none}
+  #mid{min-height:0;overflow:hidden}
+  #card{min-height:0}
+  #acts{flex-direction:column}
+  #acts .btn{min-height:56px;flex:1 1 56px;max-width:none}
+  #cardB{min-height:0;flex:1 1 0;justify-content:flex-start}
+  .box{max-width:none;border-radius:0;padding:10px 12px}
+  .box h2,.box p{display:none}
+  #sMore .box{display:grid;grid-template-columns:minmax(0,1fr) 9rem;align-content:end}
+  #sMore .tabs{grid-row:1;grid-column:1}#sMore [data-close]{grid-row:1;grid-column:2;min-height:56px}#moreGrid{grid-row:2;grid-column:1/-1}
+  .grid{grid-template-columns:repeat(8,minmax(0,1fr))}.grid .chip{font-size:.86rem;padding:0 4px}
+  #sFix .box{display:grid;grid-template-columns:2fr 1fr 1.3fr;align-content:end}
+  #sFix .two{display:contents}
+  #sFix .box>div:nth-child(2){grid-column:1}
+  #sFix .box>div:nth-child(4){grid-column:1/3}
+  #sFix .box>.two:last-child{display:flex;grid-column:3;align-self:end}
+  #sFix .box>.two:last-child .btn{padding:0 8px}
+  .box textarea{height:52px}
+  #sMenu .box,#sAside .box{flex-direction:row;flex-wrap:wrap;align-items:stretch}
+  #sMenu #menuList{flex:1 1 60%;flex-direction:row!important;flex-wrap:wrap}
+  #sMenu #menuList .btn{flex:1 1 40%}
+  #sMenu [data-close],#sAside .btn{flex:1 1 30%;width:auto}
+}
+/* ---------- phone keyboard is open: the photo shrinks to a band, nothing scrolls ---------- */
+.kb #say,.kb #chipsB,.kb .float,.kb #info,.kb #zoomtag{display:none}
+.kb #mid{min-height:0}
+.kb .app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto;grid-template-areas:"stage" "mid" "acts"}
+.kb .box{border-radius:0}
+.kb .app{gap:8px;padding:4px 10px}.kb #pickV{gap:8px}
+</style></head><body>
+<div id="opening">Opening the photos…</div>
+<header id="own" hidden><div><b>{{TITLE}}</b> <span id="who"></span></div><button class="btn plain" id="out" type="button">Sign out</button></header>
+<main class="app" id="app">
+ <div id="stage" role="button" tabindex="0" aria-label="The photo. Tap to see it bigger.">
+  <img id="pic" alt="A scanned family photo" draggable="false">
+  <button class="btn float" id="back" type="button" aria-label="Go back to the last photo" hidden><span data-i="undo"></span></button>
+  <button class="btn float" id="menu" type="button"><span data-i="menu"></span>Menu<i id="badge" hidden></i></button>
+  <div class="tag" id="info"><span id="hint" hidden></span><span id="prog"></span></div>
+  <div class="tag" id="zoomtag"><span data-i="zoom"></span>Zoom</div>
+  <div class="tag" id="heard" hidden></div>
+  <div id="toast" role="status" hidden><span id="toastT"></span><button class="btn main" id="undo" type="button">Undo</button></div>
+ </div>
+ <button id="say" type="button" aria-label="{{HELPER}} says. Tap to hear it again."><span class="face" data-i="speaker"></span><span id="sayT" aria-live="polite"></span></button>
+ <div id="mid">
+  <div id="pickV">
+   <div class="chips" id="chipsA"></div>
+   <div class="chips" id="chipsB"></div>
+   <div id="entry">
+    <textarea id="t" aria-label="Type about the photo" placeholder="Tap a name, talk, or type"></textarea>
+    <button class="btn talk" id="talk" type="button"><span data-i="mic"></span><span class="talkT">Talk to {{HELPER}}</span></button>
+   </div>
+  </div>
+  <div id="card" hidden>
+   <button id="cardB" type="button" aria-label="What {{HELPER}} wrote down. Tap to fix it."></button>
+   <div id="cardRow">
+    <button class="btn talk" id="talk2" type="button"><span data-i="mic"></span><span class="talkT">Add something</span></button>
+    <button class="btn plain" id="fix" type="button"><span data-i="pencil"></span>Fix</button>
+   </div>
+  </div>
+ </div>
+ <div id="acts">
+  <button class="btn main" id="go" type="button"></button>
+  <button class="btn plain" id="earlier" type="button" hidden><span data-i="back"></span>Earlier</button>
+  <button class="btn plain" id="skip" type="button">Skip</button>
+  <button class="btn plain" id="aside" type="button">Set aside</button>
+ </div>
+ <div id="panel" hidden><div id="panelT"></div><div id="panelB" style="display:flex;flex-direction:column;gap:12px"></div></div>
+</main>
+
+<div class="sheet" id="sMenu" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="sMenuH">
+ <h2 id="sMenuH">What would you like to do?</h2><div id="menuList" style="display:flex;flex-direction:column;gap:12px"></div>
+ <button class="btn main center" data-close type="button">Close</button></div></div>
+
+<div class="sheet" id="sMore" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="sMoreH">
+ <h2 id="sMoreH">Tap everything that fits</h2>
+ <div class="tabs" role="tablist"><button class="btn" data-tab="who" role="tab" type="button">People</button><button class="btn" data-tab="when" role="tab" type="button">When</button><button class="btn" data-tab="what" role="tab" type="button">What</button></div>
+ <div class="grid" id="moreGrid"></div>
+ <button class="btn main center" data-close type="button">Done</button></div></div>
+
+<div class="sheet" id="sAside" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="sAsideH">
+ <h2 id="sAsideH">Put this photo aside?</h2><p>Nobody will be asked about it again. The photo itself is kept, and you can bring it back.</p>
+ <button class="btn main center" id="asideYes" type="button">Yes, set it aside</button>
+ <button class="btn plain center" data-close type="button">No, keep it</button></div></div>
+
+<div class="sheet" id="sFix" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="sFixH">
+ <h2 id="sFixH">Fix anything that isn't right</h2>
+ <div><label for="cp">Who is in the photo (commas between names)</label><input id="cp" autocomplete="off" autocapitalize="words"></div>
+ <div class="two"><div><label for="cy">Year</label><input id="cy" autocomplete="off" inputmode="text" placeholder="1975 or 1970s"></div>
+  <div><label for="cw">Where</label><input id="cw" autocomplete="off" autocapitalize="words"></div></div>
+ <div><label for="cn">What's going on (the story)</label><textarea id="cn"></textarea></div>
+ <div class="two"><button class="btn plain center" data-close type="button">Cancel</button><button class="btn main center" id="fixOk" type="button">Done</button></div></div></div>
+
+<div id="lb" hidden role="dialog" aria-modal="true" aria-label="The photo, full screen">
+ <div id="lbv"><img id="lbi" alt="" draggable="false"></div>
+ <button class="btn" id="lbx" type="button"><span data-i="x"></span>Close</button>
+ <div id="lbbar"><div id="lbcap"></div><button class="btn" id="lbturn" type="button"><span data-i="turn"></span>Turn</button>
+  <button class="btn" id="lbminus" type="button" aria-label="Smaller"><span data-i="minus"></span></button><button class="btn" id="lbplus" type="button" aria-label="Bigger"><span data-i="plus"></span></button></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $=i=>document.getElementById(i),DE=document.documentElement;
+
+/* ============ set by the server from config.toml: who is signed in, their quick-tap chips, decades and events ============ */
+const BOOT=/*{{BOOT}}*/null||{title:"Name Old Photos",helper:"Rosie",owner:"the family",me:"",voice:false,chips:[],decades:[],events:[]};
+const H=BOOT.helper,OWNER=BOOT.owner;
+const DECADES=BOOT.decades;
+const EVENTS=BOOT.events;
+
+/* ---------- icons (drawn here, nothing loaded from anywhere) ---------- */
+const I=p=>'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
+const ICO={
+ mic:I('<rect x="17" y="5" width="14" height="24" rx="7"/><path d="M9 23a15 15 0 0 0 30 0M24 38v6M16 44h16"/>'),
+ stop:I('<rect x="12" y="12" width="24" height="24" rx="5" fill="currentColor"/>'),
+ speaker:I('<path d="M7 19h8l10-8v26l-10-8H7z"/><path d="M32 17a10 10 0 0 1 0 14M37 11a18 18 0 0 1 0 26"/>'),
+ check:I('<path d="M8 25l10 10 22-22"/>'),
+ next:I('<path d="M8 24h30M26 11l13 13-13 13"/>'),
+ back:I('<path d="M40 24H10M22 11L9 24l13 13"/>'),
+ undo:I('<path d="M17 10L7 20l10 10"/><path d="M7 20h20a12 12 0 0 1 0 24h-9"/>'),
+ menu:I('<path d="M8 13h32M8 24h32M8 35h32"/>'),
+ zoom:I('<path d="M28 6h14v14M20 42H6V28M42 6L27 21M6 42l15-15"/>'),
+ x:I('<path d="M11 11l26 26M37 11L11 37"/>'),
+ turn:I('<path d="M40 24a16 16 0 1 1-5-11.6"/><path d="M40 8v10H30"/>'),
+ plus:I('<path d="M24 9v30M9 24h30"/>'),
+ minus:I('<path d="M9 24h30"/>'),
+ pencil:I('<path d="M8 40l3-11L33 7l8 8-22 22z"/><path d="M28 12l8 8"/>'),
+ people:I('<circle cx="18" cy="16" r="7"/><path d="M5 40c0-8 6-13 13-13s13 5 13 13"/><path d="M32 10a7 7 0 0 1 0 13M36 28c5 2 8 6 8 12"/>'),
+ cal:I('<rect x="7" y="10" width="34" height="31" rx="5"/><path d="M7 20h34M16 5v9M32 5v9"/>'),
+ pin:I('<path d="M24 44s14-13 14-24a14 14 0 0 0-28 0c0 11 14 24 14 24z"/><circle cx="24" cy="20" r="5"/>'),
+ note:I('<path d="M9 8h30v24l-9 9H9z"/><path d="M39 32h-9v9M16 18h16M16 26h9"/>'),
+ star:I('<path d="M24 6l5.5 11.5L42 19l-9 8.6 2.2 12.4L24 34l-11.2 6 2.2-12.4L6 19l12.5-1.5z" fill="currentColor"/>'),
+ box:I('<path d="M6 12h36v9H6zM9 21v19h30V21M19 29h10"/>'),
+ out:I('<path d="M20 8H10v32h10M28 16l8 8-8 8M36 24H18"/>'),
+ eye:I('<path d="M4 24s7-13 20-13 20 13 20 13-7 13-20 13S4 24 4 24z"/><circle cx="24" cy="24" r="5.5"/>')
+};
+document.querySelectorAll("[data-i]").forEach(e=>{e.innerHTML=ICO[e.dataset.i]||""});
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------- on its own, or inside a home-screen portal that has its own top bar? Inside a frame the page's own header stays hidden ---------- */
+let framed=false;try{framed=window.top!==window&&!!window.frameElement}catch(e){framed=true}
+if(!framed)$("own").hidden=false;
+
+/* letter size and light/dark: chosen in Menu on this phone (a portal that stores "hh-prefs" the same way is followed too) */
+function look(){try{const p=Object.assign({},JSON.parse(localStorage.getItem("hh-prefs")||"null")||{},JSON.parse(localStorage.getItem("nop-look")||"null")||{});
+  const z={1:.9,2:1,3:1.08,4:1.16,5:1.24}[p.size]||1;DE.style.setProperty("--z",z);
+  if(p.theme==="light"||p.theme==="dark")DE.setAttribute("data-theme",p.theme);else DE.removeAttribute("data-theme")}catch(e){}}
+look();window.addEventListener("storage",e=>{if(e.key==="hh-prefs"||e.key==="nop-look"){look();fitChips()}});
+
+/* ---------- state ---------- */
+let cur=null,item=null,prev=null,draft=null,dirty=false,curQ="",mode="new",list=[],li=0,counts={again:0,done:0},lastLists=null,pendingNote="",
+    view="pick",who="",left=null,busy=false,stopped=false,picked=new Set(),chips={who:[],when:[],what:[]},rowB=[];
+const store={get(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+/* ---------- voice: the helper reads its lines aloud (your own voice server if set, otherwise the phone's voice) ---------- */
+let voiceOn=true;try{voiceOn=localStorage.getItem("nop-voice")!=="off"}catch(e){}
+const player=new Audio();let lastSaid="",sayN=0,unlocked=false;
+function hush(){sayN++;try{player.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
+function phoneVoice(t,n){try{if(n!==sayN||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.rate=.95;u.lang="en-US";speechSynthesis.speak(u)}catch(e){}}
+async function speak(t,force){t=(t||"").trim();if(!t)return;lastSaid=t;if(!(voiceOn||force)||!unlocked)return;
+ hush();const n=sayN;
+ try{if(!BOOT.voice)throw 0;const r=await fetch("/api/photos/say",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:t})});
+  if(!r.ok)throw 0;const b=await r.blob();if(n!==sayN)return;
+  if(player.src)URL.revokeObjectURL(player.src);player.src=URL.createObjectURL(b);await player.play()}
+ catch(e){phoneVoice(t,n)}}
+function helperSays(t,quiet){$("sayT").textContent=t;$("say").classList.toggle("long",t.length>48);if(!quiet)speak(t)}
+function thinking(on){$("say").classList.toggle("think",!!on)}
+function cardWords(o){const p=[];if(o.people&&o.people.length)p.push("In the photo: "+o.people.join(", ")+".");if(o.year)p.push("The year: "+o.year+".");if(o.place)p.push("Where: "+o.place+".");if(o.note)p.push(o.note);return p.join(" ")}
+document.addEventListener("click",()=>{unlocked=true},{capture:true});
+$("say").onclick=()=>speak(lastSaid||$("sayT").textContent,true);
+/* a portal's "Read this to me" button can call this instead of reading every button on the page */
+window.hhReadText=()=>{const p=[$("sayT").textContent];if(view==="card"&&draft)p.push(cardWords(draft));else if(item&&item.hint)p.push("Written on this one: "+item.hint);return p.join(" ")};
+
+async function api(path,body){const r=await fetch(path,{method:body===undefined?"GET":"POST",headers:{"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body)});
+ let j={};try{j=await r.json()}catch(e){} if(r.status===401){location.href="/";throw new Error("signin")}
+ if(!r.ok){const e=new Error((typeof j.detail==="string"&&j.detail)||"Something went wrong. Please try again.");e.status=r.status;throw e} return j}
+
+/* ---------- little messages on top of the photo: errors, and Saved / Skipped / Set aside with Undo ---------- */
+let toastTimer=null,undoFn=null;
+function toast(msg,undo,ms){clearTimeout(toastTimer);undoFn=undo||null;$("toastT").textContent=msg;$("toast").className=undo?"":"err";$("undo").hidden=!undo;$("toast").hidden=false;
+ toastTimer=setTimeout(hideToast,ms||(undo?8000:7000))}
+function hideToast(){clearTimeout(toastTimer);$("toast").hidden=true;undoFn=null}
+function err(m){if(m)toast(m);else if($("toast").className==="err")hideToast()}
+$("toast").onclick=()=>{if(!undoFn)hideToast()};
+$("undo").onclick=()=>{const f=undoFn;hideToast();if(f)once(f)};
+/* one tap = one action: a nervous double tap can't save twice or skip two photos */
+async function once(fn){if(busy)return;busy=true;drawActs();try{await fn()}catch(e){if(e.message!=="signin")err(e.message)}busy=false;drawActs()}
+
+/* ---------- progress ---------- */
+function today(){const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+function namedToday(){const t=store.get("pp-today");return t&&t.d===today()&&t.who===who&&Array.isArray(t.ids)?t.ids:[]}
+function countToday(id){const ids=namedToday();if(ids.indexOf(id)<0){ids.push(id);store.set("pp-today",{d:today(),who:who,ids:ids});
+  if(ids.length%10===0)pendingNote="That's "+ids.length+" today. Thank you"+(who?", "+who:"")+"!"}}
+function drawProg(){let a="";
+ if(mode==="new"){const n=namedToday().length;a=(n?n+" named today":"")+(left!=null?(n?" \u00b7 ":"")+left+" to go":"")}
+ else a=(mode==="again"?"Question ":"Already named: ")+(li+1)+" of "+list.length;
+ $("prog").textContent=a;$("prog").hidden=!a;$("info").hidden=!a&&$("hint").hidden}
+
+/* ---------- chips ---------- */
+function buildChips(j){
+ const base=(BOOT.chips||[]).map((c,i)=>({id:"w"+i,label:c.label,text:c.says||c.label,keys:(c.faces||[]).map(x=>String(x).toLowerCase()),hit:false}));
+ const hits=[];
+ (mode==="new"&&j.faces||[]).forEach((f,i)=>{const full=String(f).trim().toLowerCase(),first=full.split(/\s+/)[0];if(!first)return;
+  const c=base.find(x=>x.keys.indexOf(full)>=0||x.keys.indexOf(first)>=0);
+  if(c){if(!c.hit){c.hit=true;hits.push(c)}}else hits.push({id:"f"+i,label:String(f).trim().split(/\s+/)[0],text:String(f).trim(),keys:[first],hit:true})});
+ chips.who=hits.concat(base.filter(c=>!c.hit));
+ chips.when=DECADES.map(d=>({id:"d"+d,label:d,text:d}));
+ chips.what=EVENTS.map((e,i)=>({id:"e"+i,label:e,text:e}));
+ /* the second row: decades around the guessed year, if there is one */
+ const m=/(\d{4})/.exec(j.year||"");let d=1970;if(m)d=Math.floor(+m[1]/10)*10;
+ const near=[d-10,d,d+10].map(x=>x+"s").filter(x=>DECADES.indexOf(x)>=0),extra=[d-20,d+20].map(x=>x+"s").filter(x=>DECADES.indexOf(x)>=0);
+ const dec=l=>chips.when.find(c=>c.label===l);
+ rowB=near.map(dec).concat(chips.what.slice(0,1),extra.map(dec),chips.what.slice(1));
+ picked=new Set();fitChips()}
+function chipBtn(c){const b=document.createElement("button");b.type="button";b.className="chip"+(c.hit?" hit":"");b.dataset.c=c.id;
+ b.innerHTML=(c.hit?ICO.star:"")+"<span>"+esc(c.label)+"</span>";b.setAttribute("aria-pressed",picked.has(c.id)?"true":"false");
+ if(c.hit)b.setAttribute("aria-label",c.label+". "+H+" thinks this person is in the photo.");
+ b.onclick=()=>toggleChip(c);return b}
+function fitRow(row,cs,tail){row.textContent="";if(tail)row.appendChild(tail);if(!row.clientWidth)return;
+ for(const c of cs){const b=chipBtn(c);row.insertBefore(b,tail||null);if(row.scrollWidth>row.clientWidth+1){row.removeChild(b);break}}}
+function fitChips(){if(!item)return;
+ const more=document.createElement("button");more.type="button";more.className="chip more";more.innerHTML=ICO.plus+"<span>More</span>";more.onclick=()=>openMore("who");
+ fitRow($("chipsA"),chips.who,more);fitRow($("chipsB"),rowB,null)}
+function all(){return chips.who.concat(chips.when,chips.what)}
+function syncChips(){document.querySelectorAll(".chip[data-c]").forEach(b=>b.setAttribute("aria-pressed",picked.has(b.dataset.c)?"true":"false"))}
+function toggleChip(c){const t=$("t");let parts=t.value.split(/,\s*/).map(s=>s.trim()).filter(Boolean);
+ const i=parts.findIndex(p=>p.toLowerCase()===c.text.toLowerCase());
+ if(picked.has(c.id)||i>=0){picked.delete(c.id);if(i>=0)parts.splice(i,1)}else{picked.add(c.id);parts.push(c.text)}
+ t.value=parts.join(", ");t.scrollTop=t.scrollHeight;syncChips();keep()}
+let moreTab="who";
+function openMore(tab){moreTab=tab||moreTab;drawMore();openSheet("sMore")}
+function drawMore(){document.querySelectorAll("#sMore [data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===moreTab?"true":"false"));
+ const g=$("moreGrid");g.textContent="";chips[moreTab].forEach(c=>g.appendChild(chipBtn(c)))}
+document.querySelectorAll("#sMore [data-tab]").forEach(b=>b.onclick=()=>{moreTab=b.dataset.tab;drawMore()});
+
+/* ---------- nothing typed is lost if the phone sleeps or they look at another app ---------- */
+function keep(){if(!cur||stopped)return;const t=$("t").value;
+ if(!t&&!(dirty&&draft)){const s=store.get("pp-draft");if(s&&s.id===cur)store.del("pp-draft");return}
+ store.set("pp-draft",{id:cur,t:t,draft:dirty?draft:null,picked:Array.from(picked)})}
+function bringBack(){const s=store.get("pp-draft");if(!s||s.id!==cur)return;
+ if(s.t){$("t").value=s.t;(s.picked||[]).forEach(x=>picked.add(x));syncChips()}
+ if(s.draft){draft=s.draft;dirty=true;setView("card")}}
+$("t").addEventListener("input",()=>{const parts=$("t").value.split(/,\s*/).map(s=>s.trim().toLowerCase());
+ all().forEach(c=>{if(picked.has(c.id)&&parts.indexOf(c.text.toLowerCase())<0)picked.delete(c.id)});syncChips();keep()});
+
+/* ---------- showing a photo ---------- */
+function firstName(n){return String(n).trim().split(/\s+/)[0]}
+function listWords(a){return a.length>1?a.slice(0,-1).join(", ")+" and "+a[a.length-1]:a[0]||""}
+const GREET=["Who do you see in this one?","Do you know who these people are?","Take your time. Who is this?","What can you tell me about this one?"];
+let gi=0;
+function setView(v){view=v;$("pickV").hidden=v!=="pick";$("card").hidden=v!=="card";if(v==="card")drawCard();else fitChips();drawActs()}
+function drawCard(){const d=draft||{},rows=[];
+ if(d.people&&d.people.length)rows.push(["people","",d.people.join(", ")]);
+ if(d.year)rows.push(["cal","",d.year]);
+ if(d.place)rows.push(["pin","",d.place]);
+ if(d.note)rows.push(["note"," note",d.note]);
+ $("cardB").innerHTML=rows.length?rows.map(r=>'<div class="cl'+r[1]+'">'+ICO[r[0]]+"<span>"+esc(r[2])+"</span></div>").join("")
+  :'<div class="cl none">'+ICO.pencil+"<span>Nothing written down yet. Tap here to type it in.</span></div>"}
+function drawActs(){const go=$("go"),lab=item&&item.draft,walk=mode!=="new";let t="",ic="check";
+ if(item&&item.rejected){t="Bring it back";ic="undo"}
+ else if(view==="card"){if(walk&&!dirty){t="This one is fine";ic="next"}else t="Save & Next"}
+ else t="Tell "+H;
+ if(busy&&go.dataset.wait)t=go.dataset.wait;
+ go.innerHTML=ICO[ic]+"<span>"+t+"</span>";
+ const rej=!!(item&&item.rejected);
+ $("earlier").hidden=!walk||rej;$("skip").hidden=walk&&!rej;$("skip").textContent=rej||lab?"Next":"Skip";$("aside").hidden=rej;
+ ["go","skip","aside","earlier","fix","cardB"].forEach(i=>{$(i).disabled=busy});
+ $("back").hidden=!(mode==="new"&&prev&&prev!==cur&&!stopped);
+ $("badge").hidden=!counts.again;$("badge").textContent=counts.again}
+let doneUp=false;
+function panel(text,buttons){stopped=true;$("app").classList.add("stop");["stage","say","mid","acts"].forEach(i=>{$(i).hidden=true});$("panelT").textContent=text;
+ const b=$("panelB");b.textContent="";(buttons||[]).forEach(x=>{const e=document.createElement("button");e.type="button";e.className="btn "+(x[2]||"plain")+" center";e.textContent=x[0];e.onclick=x[1];b.appendChild(e)});
+ $("panel").hidden=false;$("opening").hidden=true;drawActs()}
+function donePanel(){doneUp=true;const b=[];
+ if(prev)b.push(["Go back to the last one",()=>once(()=>goItem(prev))]);
+ b.push(["Look again at the ones I skipped",()=>once(()=>load())]);
+ if(counts.again)b.push([H+" has "+counts.again+" question"+(counts.again===1?"":"s")+" about earlier photos",()=>once(()=>startMode("again"))]);
+ if(counts.done)b.push(["Look at the "+counts.done+" we already named",()=>once(()=>startMode("done"))]);
+ if(!framed)b.push(["Sign out",signOut]);
+ panel("That is every photo for now. Thank you"+(who?", "+who:"")+". "+OWNER.charAt(0).toUpperCase()+OWNER.slice(1)+" will add more as they are scanned.",b)}
+function show(j){
+ who=j.name||who;$("who").textContent=who;if(j.left!=null)left=j.left;err("");
+ if(j.done){mode="new";donePanel();return}
+ stopped=false;doneUp=false;$("app").classList.remove("stop");$("panel").hidden=true;["stage","say","mid","acts"].forEach(i=>{$(i).hidden=false});
+ cur=j.id;item=j;draft=null;dirty=false;curQ=j.question||"";
+ const pic=$("pic");pic.classList.add("wait");pic.src="/api/photos/img/"+j.id+"?v="+(j.turn||0);
+ $("hint").hidden=!j.hint;$("hint").textContent=j.hint?j.hint:"";
+ const fh=(mode==="new"&&!j.draft&&j.faces&&j.faces.length)?"I think I see "+listWords(j.faces.map(firstName))+" here. Is that right? Who else?":"";
+ let line=curQ||fh||(j.rejected?"This photo was set aside. Tap Bring it back if you want it again.":j.draft?(mode==="new"?"Here is what we wrote down. Tell me what to change, or tap Save.":"Here is what we wrote down. Tell me what to change, or tap This one is fine."):GREET[gi++%GREET.length]);
+ helperSays(pendingNote?pendingNote+" "+line:line);pendingNote="";
+ $("t").value="";buildChips(j);
+ if(j.draft){draft={people:j.draft.people||[],year:j.draft.year||"",place:j.draft.place||"",note:j.draft.note||""};setView("card")}else setView("pick");
+ bringBack();drawProg();drawActs();$("opening").hidden=true;
+ if(!/Android|Mobi|iPhone|iPad/i.test(navigator.userAgent)&&view==="pick")$("t").focus()}
+$("pic").onload=()=>$("pic").classList.remove("wait");
+$("pic").onerror=()=>{$("pic").classList.remove("wait");if(cur)err("This picture would not open. Tap Skip to try the next one.")};
+function readCard(){const d=draft||{};return{id:cur,people:d.people||[],year:d.year||"",place:d.place||"",note:d.note||""}}
+async function load(skip){
+ try{show(await api("/api/photos/next"+(skip?"?skip="+skip:"")))}
+ catch(e){if(e.message==="signin")return;
+  if(e.status===403)panel(e.message,[]);else if(!cur)panel(e.message,[["Try again",()=>once(()=>load())]]);else err(e.message)}}
+async function goItem(id){show(await api("/api/photos/item?id="+id))}
+
+/* ---------- Tell, Save, Skip, Set aside ---------- */
+async function tell(text){text=(text==null?$("t").value:text).trim();
+ if(!text){helperSays(view==="card"?"Tap Add something and tell me what to change.":"Tap a name, or tap Talk to "+H+" and tell me who is in it.");return}
+ err("");hush();helperSays("Let me think about that",true);thinking(true);$("go").dataset.wait="Thinking…";drawActs();
+ try{const o=await api("/api/photos/interpret",{id:cur,text:text,draft:draft?readCard():null,question:curQ});
+  $("t").value="";picked.clear();syncChips();
+  const any=(o.people&&o.people.length)||o.year||o.place||o.note;
+  if(any||draft){draft={people:o.people||[],year:o.year||"",place:o.place||"",note:o.note||""};dirty=true;setView("card")}
+  const line=o.ask||(o.cant_tell?"That's all right. Tap Skip to move on, or tell me anything you do remember.":"Here is what I understood. Does this look right?");
+  thinking(false);helperSays(line,true);speak(o.ask||o.cant_tell?line:"Here is what I understood. "+cardWords(o)+" Does this look right? If it is, say yes, or tap Save.");
+ }catch(e){thinking(false);if(e.message!=="signin"){helperSays(e.message);if(e.status===502){draft=draft||{people:[],year:"",place:"",note:""};setView("card")}}}
+ delete $("go").dataset.wait;keep()}
+async function save(){err("");$("go").dataset.wait="Saving…";drawActs();
+ try{const b=readCard();if(mode!=="new")b.checked=true;await api("/api/photos/save",b);store.del("pp-draft");refreshModes();const id=cur;
+  if(mode==="new"){countToday(id);prev=id;await load();toast("Saved.",()=>goItem(id))}
+  else{li++;await nextInList();toast("Saved.",()=>{const k=list.indexOf(id);if(mode!=="new"&&k>=0)li=k;return goItem(id)})}}
+ finally{delete $("go").dataset.wait}}
+async function skip(){err("");const id=cur;
+ if(item.rejected||item.draft){store.del("pp-draft");prev=id;await load(id);return}   /* already named: just move on, never overwrite its names */
+ await api("/api/photos/skip",{id:id});store.del("pp-draft");prev=id;await load(id);toast("Skipped.",()=>goItem(id))}
+async function setAside(){closeSheet();err("");const id=cur;await api("/api/photos/reject",{id:id});store.del("pp-draft");prev=id;
+ if(mode==="new")await load();else{li++;await nextInList()}refreshModes();
+ toast("Set aside.",async()=>{await api("/api/photos/restore",{id:id});await goItem(id);refreshModes()})}
+async function fine(){err("");const id=cur;await api("/api/photos/fine",{id:id});li++;refreshModes();await nextInList()}
+$("go").onclick=()=>once(async()=>{
+ if(item&&item.rejected){await api("/api/photos/restore",{id:cur});await goItem(cur);refreshModes();return}
+ if(view==="card"){if(mode!=="new"&&!dirty)await fine();else await save()}else await tell()});
+$("skip").onclick=()=>once(skip);
+$("aside").onclick=()=>openSheet("sAside");
+$("asideYes").onclick=()=>once(setAside);
+$("back").onclick=e=>{e.stopPropagation();once(()=>goItem(prev))};
+$("earlier").onclick=()=>once(()=>{li=Math.max(0,li-1);return nextInList()});
+
+/* ---------- fixing the card by typing ---------- */
+function openFix(){const d=draft||{};$("cp").value=(d.people||[]).join(", ");$("cy").value=d.year||"";$("cw").value=d.place||"";$("cn").value=d.note||"";openSheet("sFix")}
+$("cardB").onclick=openFix;$("fix").onclick=openFix;
+$("fixOk").onclick=()=>{draft={people:$("cp").value.split(",").map(s=>s.trim()).filter(Boolean),year:$("cy").value.trim(),place:$("cw").value.trim(),note:$("cn").value.trim()};
+ dirty=true;closeSheet();drawCard();drawActs();keep()};
+
+/* ---------- looking again at earlier photos: the helper's questions, and everything already named ---------- */
+async function refreshModes(){try{lastLists=await api("/api/photos/lists");counts={again:lastLists.again.length,done:lastLists.done.length};drawActs();if(stopped&&doneUp)donePanel()}catch(e){}}
+async function nextInList(){if(li<0)li=0;
+ if(li>=list.length){mode="new";pendingNote="That was the last one. Thank you! Back to the new photos.";await load();return}
+ await goItem(list[li])}
+async function startMode(m){closeSheet();await refreshModes();if(!lastLists)return;mode=m;list=m==="again"?lastLists.again.map(x=>x.id):lastLists.done;li=0;prev=null;await nextInList()}
+function menuBtn(icon,text,fn,cls){const b=document.createElement("button");b.type="button";b.className="btn "+(cls||"plain");b.innerHTML=ICO[icon]+"<span>"+esc(text)+"</span>";b.onclick=fn;return b}
+function HH_DARK(){const t=DE.getAttribute("data-theme");return t==="dark"||(t!=="light"&&!!window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches)}
+async function signOut(){try{await api("/api/logout",{})}catch(e){}location.href="/"}
+$("menu").onclick=e=>{e.stopPropagation();const m=$("menuList");m.textContent="";
+  if(mode!=="new")m.appendChild(menuBtn("back","Back to the new photos",()=>once(async()=>{closeSheet();mode="new";await load()})));
+  if(counts.again&&mode!=="again")m.appendChild(menuBtn("speaker",H+" has "+counts.again+" question"+(counts.again===1?"":"s")+" about earlier photos",()=>once(()=>startMode("again"))));
+  if(counts.done&&mode!=="done")m.appendChild(menuBtn("people","Look at the "+counts.done+" we already named",()=>once(()=>startMode("done"))));
+ m.appendChild(menuBtn(voiceOn?"speaker":"x",voiceOn?H+" talks out loud: On":H+" talks out loud: Off",()=>{voiceOn=!voiceOn;try{localStorage.setItem("nop-voice",voiceOn?"on":"off")}catch(e){}
+  if(!voiceOn)hush();closeSheet();if(voiceOn)speak("I'm back. I'll read my lines out loud.",true)}));
+ const L=store.get("nop-look")||{},sz=+L.size||2;
+ m.appendChild(menuBtn("plus",sz>=5?"Letters: biggest (tap for normal)":"Bigger letters",()=>{const n=Object.assign({},L,{size:sz>=5?2:sz+1});store.set("nop-look",n);look();closeSheet();fitChips()}));
+ m.appendChild(menuBtn("eye",HH_DARK()?"Light screen":"Dark screen",()=>{store.set("nop-look",Object.assign({},store.get("nop-look")||{},{theme:HH_DARK()?"light":"dark"}));look();closeSheet()}));
+ openSheet("sMenu")};
+$("out").onclick=signOut;
+
+/* ---------- sheets and the zoom view close with the phone's Back button instead of leaving the page ---------- */
+let openId=null,pushed=0,skipPop=0;
+function pushOv(){try{history.pushState({pp:1},"");pushed++}catch(e){}}
+function popOv(){if(pushed>0){pushed--;try{if(history.state&&history.state.pp){skipPop++;history.back()}}catch(e){}}}
+window.addEventListener("popstate",()=>{if(skipPop>0){skipPop--;return}if(pushed>0){pushed--;if(!$("lb").hidden)closeZoom(true);else closeSheet(true)}});
+function openSheet(id){if(openId)closeSheet();hush();openId=id;$(id).hidden=false;pushOv();const f=$(id).querySelector("h2");if(f){f.tabIndex=-1;try{f.focus({preventScroll:true})}catch(e){}}}
+function closeSheet(fromPop){if(!openId)return;try{document.activeElement&&document.activeElement.blur()}catch(e){}$(openId).hidden=true;openId=null;if(fromPop!==true)popOv()}
+document.querySelectorAll(".sheet").forEach(s=>{s.addEventListener("click",e=>{if(e.target===s||e.target.closest("[data-close]"))closeSheet()})});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("lb").hidden)closeZoom();else closeSheet()}});
+
+/* ---------- full-screen zoom: pinch, drag, double-tap, or the + and - buttons; Turn lives here ---------- */
+const Z={s:1,x:0,y:0},pts=new Map();let pinch=null,lastTap=0,tapAt=null,fs=false;
+function zApply(){const v=$("lbv"),mx=v.clientWidth*(Z.s-1)/2,my=v.clientHeight*(Z.s-1)/2;Z.x=Math.max(-mx,Math.min(mx,Z.x));Z.y=Math.max(-my,Math.min(my,Z.y));
+ $("lbi").style.transform="translate("+Z.x+"px,"+Z.y+"px) scale("+Z.s+")";$("lbv").style.cursor=Z.s>1?"grab":"zoom-in"}
+function zTo(s,px,py){s=Math.max(1,Math.min(6,s));const v=$("lbv").getBoundingClientRect(),cx=(px==null?v.width/2:px-v.left)-v.width/2,cy=(py==null?v.height/2:py-v.top)-v.height/2;
+ Z.x=cx-(cx-Z.x)*(s/Z.s);Z.y=cy-(cy-Z.y)*(s/Z.s);Z.s=s;zApply()}
+function openZoom(){if(!cur||stopped)return;hush();$("lbi").src=$("pic").src;Z.s=1;Z.x=Z.y=0;zApply();
+ $("lbcap").textContent=item.hint||"";
+ $("lb").hidden=false;fs=false;
+ const el=$("lb"),rq=el.requestFullscreen||el.webkitRequestFullscreen;
+ if(rq){try{const p=rq.call(el);if(p&&p.then)p.then(()=>{fs=true},()=>pushOv());else fs=true}catch(e){pushOv()}}else pushOv()}
+function closeZoom(fromPop){if($("lb").hidden)return;$("lb").hidden=true;pts.clear();pinch=null;
+ const fe=document.fullscreenElement||document.webkitFullscreenElement;
+ if(fe){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}else if(!fs&&fromPop!==true)popOv();fs=false}
+["fullscreenchange","webkitfullscreenchange"].forEach(n=>document.addEventListener(n,()=>{if(!(document.fullscreenElement||document.webkitFullscreenElement)&&fs)closeZoom()}));
+$("stage").onclick=e=>{if(!e.target.closest("button,#toast"))openZoom()};$("stage").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openZoom()}};
+$("lbx").onclick=()=>closeZoom();$("lbplus").onclick=()=>zTo(Z.s*1.6);$("lbminus").onclick=()=>zTo(Z.s/1.6);
+$("lbturn").onclick=()=>once(async()=>{const o=await api("/api/photos/turn",{id:cur});const u="/api/photos/img/"+cur+"?v="+o.turn+"-"+Date.now();
+ item.turn=o.turn;$("lbi").src=u;$("pic").src=u;Z.s=1;Z.x=Z.y=0;zApply()});
+const lbv=$("lbv");
+lbv.addEventListener("pointerdown",e=>{try{lbv.setPointerCapture(e.pointerId)}catch(x){}pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pts.size===1)tapAt={x:e.clientX,y:e.clientY,t:Date.now()};else tapAt=null;
+ if(pts.size===2){const a=Array.from(pts.values());pinch={d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1,s:Z.s}}});
+lbv.addEventListener("pointermove",e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+ if(pts.size===1){if(Z.s>1){Z.x+=dx;Z.y+=dy;zApply()}}
+ else if(pts.size===2&&pinch){const a=Array.from(pts.values()),d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1;
+  Z.x+=dx/2;Z.y+=dy/2;zTo(pinch.s*d/pinch.d,(a[0].x+a[1].x)/2,(a[0].y+a[1].y)/2)}});
+function pUp(e){if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(pts.size<2)pinch=null;
+ if(tapAt&&e.type==="pointerup"&&Date.now()-tapAt.t<320&&Math.hypot(e.clientX-tapAt.x,e.clientY-tapAt.y)<12){
+  if(Date.now()-lastTap<380){lastTap=0;if(Z.s>1){Z.s=1;Z.x=Z.y=0;zApply()}else zTo(2.5,e.clientX,e.clientY)}else lastTap=Date.now()}
+ tapAt=null}
+lbv.addEventListener("pointerup",pUp);lbv.addEventListener("pointercancel",pUp);
+lbv.addEventListener("wheel",e=>{e.preventDefault();zTo(Z.s*(e.deltaY<0?1.2:1/1.2),e.clientX,e.clientY)},{passive:false});
+
+/* ---------- the mic ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const canTalk=!!(SR&&window.isSecureContext);
+let rec=null,listening=false,base="",heard="",quiet=null,sent=false;
+const YESW=new Set("yes yeah yep yup save it that's that is right correct looks look good perfect okay ok please go ahead sounds".split(" "));
+function isYes(t){const w=t.toLowerCase().replace(/[^a-z' ]/g," ").split(/\s+/).filter(Boolean);
+ return w.length>0&&w.length<=6&&w.every(x=>YESW.has(x))&&w.some(x=>/^(yes|yeah|yep|yup|save|correct|right|perfect|good|okay|ok)$/.test(x))}
+function talkBtn(){[["talk","Talk to "+H],["talk2","Add something"]].forEach(p=>{const b=$(p[0]);b.classList.toggle("rec",listening);
+ b.innerHTML=(listening?ICO.stop:ICO.mic)+'<span class="talkT">'+(listening?"Listening… tap when done":p[1])+"</span>"});
+ if(!listening)$("heard").hidden=true}
+function joined(res){const t=[];for(let i=0;i<res.length;i++)t.push(res[i][0].transcript.trim());
+ /* some Android phones repeat the whole phrase in every new piece: keep only the longest version */
+ const out=[];for(const s of t){if(!s)continue;const l=out[out.length-1];if(l&&s.toLowerCase().startsWith(l.toLowerCase()))out[out.length-1]=s;else out.push(s)}return out.join(" ")}
+function finish(){if(sent)return;sent=true;clearTimeout(quiet);listening=false;talkBtn();try{rec&&rec.stop()}catch(e){}
+ const said=heard.trim();
+ if(!said){helperSays("I didn't hear anything. Tap the microphone and try again.");return}
+ if(view==="card"&&isYes(said)&&!base.trim()){$("t").value="";once(save);return}
+ const text=(base?base+", ":"")+said;if(view==="pick")$("t").value=text;once(()=>tell(text))}
+function startTalk(){hush();err("");base=view==="pick"?$("t").value.trim().replace(/[,\s]+$/,""):"";heard="";sent=false;
+ rec=new SR();rec.lang="en-US";rec.continuous=true;rec.interimResults=true;
+ rec.onresult=e=>{heard=joined(e.results);$("heard").textContent="I hear: "+heard;$("heard").hidden=!heard;clearTimeout(quiet);quiet=setTimeout(finish,3000)};
+ rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){sent=true;listening=false;talkBtn();noMic("The phone did not let me use the microphone. Tap the microphone on the keyboard instead.")}};
+ rec.onend=()=>{if(listening)finish()};
+ try{rec.start();listening=true;talkBtn();quiet=setTimeout(finish,9000)}catch(e){listening=false;talkBtn()}}
+function noMic(line){helperSays(line,true);speak(line);if(view==="card"){openFix();$("cn").focus()}else $("t").focus()}
+function talkTap(){unlocked=true;if(busy)return;
+ if(!canTalk){noMic("Tap the microphone on the keyboard, and talk. Then tap "+(view==="card"?"Done.":"Tell "+H+"."));return}
+ if(listening){finish();return}startTalk()}
+$("talk").onclick=talkTap;$("talk2").onclick=talkTap;
+player.addEventListener("play",()=>{if(listening){try{rec.abort()}catch(e){}listening=false;sent=true;talkBtn()}});
+
+/* ---------- always exactly one screen tall: when the phone keyboard opens, the page gets shorter instead of scrolling ---------- */
+function fitH(){let h=0;
+ try{const w=framed?window.top:window,vv=w.visualViewport;
+  if(vv){const r=framed?window.frameElement.getBoundingClientRect():{top:0,height:window.innerHeight};
+   const vis=vv.offsetTop+vv.height-r.top;if(vis<r.height-90)h=Math.max(200,Math.round(vis))}}catch(e){}
+ if(h){DE.style.setProperty("--app-h",h+"px");DE.classList.add("kb")}else{DE.style.removeProperty("--app-h");DE.classList.remove("kb")}
+ try{window.scrollTo(0,0)}catch(e){}}
+try{const w=framed?window.top:window;if(w.visualViewport){w.visualViewport.addEventListener("resize",fitH);w.visualViewport.addEventListener("scroll",fitH)}}catch(e){}
+let rz=null;window.addEventListener("resize",()=>{fitH();clearTimeout(rz);rz=setTimeout(fitChips,120)});
+try{document.fonts&&document.fonts.ready.then(fitChips)}catch(e){}
+document.addEventListener("visibilitychange",()=>{if(document.hidden){keep();hush()}});
+window.addEventListener("pagehide",keep);
+
+talkBtn();drawActs();fitH();
+load().then(()=>refreshModes());
+})();
+</script></body></html>

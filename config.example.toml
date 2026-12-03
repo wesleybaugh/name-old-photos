@@ -1,0 +1,83 @@
+# Name Old Photos settings. Copy this file to config.toml and change it for your family.
+
+title  = "Name Old Photos"
+helper = "Rosie"          # what the page calls its helper ("Tell Rosie", "Talk to Rosie")
+owner  = "Sam"            # who scans the photos ("Sam will add more as they are scanned")
+
+host = "0.0.0.0"          # 0.0.0.0 = phones on your home Wi-Fi can open it; 127.0.0.1 = this computer only
+port = 8420
+
+photos_dir = "photos"     # your scans. Sub-folders are fine. A folder with words in its name
+                          # ("Grandma album 3") shows that name as a note on its photos.
+data_dir   = "data"       # labels.json, turns.json, picture cache. Back this folder up.
+
+[ollama]                  # the local AI that turns what people say into who / year / where / story
+url   = "http://127.0.0.1:11434"
+model = "qwen3:8b"        # any chat model that follows JSON well; bigger = better at names
+think = false
+
+[voice]                   # optional: your own text-to-speech server. Empty = the phone's own voice.
+url = ""                  # gets POST {"text": "..."} and must answer with audio
+
+# Quick-tap rows (optional; these are the defaults)
+# decades = ["1930s", "1940s", "1950s", "1960s", "1970s", "1980s", "1990s", "2000s", "2010s"]
+# events  = ["Holiday", "Christmas", "Birthday", "Wedding", "Vacation", "Camping", "Church", "School", "Family reunion"]
+
+# ---------------------------------------------------------------------------------------------
+# The family. The AI uses this list to turn "my mom" or "Grandpa Joe" into a full name,
+# and the page asks a question when a photo's year is before someone was born.
+[[family]]
+name = "Joe Hale"
+born = 1938
+died = 2011
+also = ["Grandpa Joe"]
+
+[[family]]
+name = "Ruth Hale"
+born = 1941
+also = ["Grandma Ruth"]
+
+[[family]]
+name = "Ann Hale"
+born = 1964
+note = "Joe and Ruth's daughter"
+
+[[family]]
+name = "Mike Hale"
+born = 1966
+note = "Joe and Ruth's son"
+
+[[family]]
+name = "Sam Hale"
+born = 1992
+note = "Ann's son"
+
+# ---------------------------------------------------------------------------------------------
+# Who signs in. Each person gets their own passcode and their own quick-tap name buttons,
+# in their own words: "says" is what the button adds to the note, "person" is who it means,
+# "faces" are names a face-matching tool might use for them (optional, see README).
+[[people]]
+name = "Ruth"
+is = "Ruth Hale"
+passcode = "2468"         # change me
+chips = [
+  { label = "Me",        says = "me",               person = "Ruth Hale" },
+  { label = "Joe",       says = "my husband Joe",   person = "Joe Hale" },
+  { label = "Ann",       says = "my daughter Ann",  person = "Ann Hale" },
+  { label = "Mike",      says = "my son Mike",      person = "Mike Hale" },
+  { label = "Sam",       says = "my grandson Sam",  person = "Sam Hale" },
+  { label = "The kids",  says = "Ann and Mike" },
+]
+
+[[people]]
+name = "Sam"
+is = "Sam Hale"
+passcode = "1357"         # change me
+admin = true              # may download all labels as a spreadsheet (/api/export.csv)
+chips = [
+  { label = "Me",            says = "me",                   person = "Sam Hale" },
+  { label = "Mom",           says = "my mom",               person = "Ann Hale" },
+  { label = "Uncle Mike",    says = "my uncle Mike",        person = "Mike Hale" },
+  { label = "Grandma Ruth",  says = "my grandma Ruth",      person = "Ruth Hale" },
+  { label = "Grandpa Joe",   says = "my grandpa Joe",       person = "Joe Hale" },
+]
